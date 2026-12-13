@@ -41,13 +41,9 @@
 
 跨癌別（TCGA-LUAD，從頭重新訓練，未轉移權重）：gated 0.6897 · cross-attention 0.6888。
 
-![Ablation](assets/ablation_cindex_bar.png)
-
 ### 誠實呈現的負面發現
 
 SHAP 模態歸因顯示，融合後模型幾乎完全依賴**表現量**（其次為臨床）。突變分支**單獨**具預測力（僅突變 C-index 0.63；輔助 head C-index ≈ 0.59，高於打亂突變的對照組），但融合後貢獻趨近 0%。更換 pathway 內聚合器、加入輔助 Cox head 深監督、更換融合層、以及凍結編碼器的分階段（stitched）訓練，都沒有改變這個現象，顯示原因是 **LIHC 突變訊號稀疏，而非訓練不足或架構偏差**。詳見 [`LIHC/results/SUMMARY.md`](LIHC/results/SUMMARY.md)。
-
-![SHAP 模態歸因](assets/shap_modality.png)
 
 ---
 

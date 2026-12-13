@@ -61,8 +61,6 @@ to predict overall survival in TCGA cancer cohorts, with SHAP-based interpretabi
 
 Cross-cancer (TCGA-LUAD, retrained from scratch, no weight transfer): gated 0.6897 · cross-attention 0.6888.
 
-![Ablation](assets/ablation_cindex_bar.png)
-
 ### An honest negative finding
 
 SHAP modality attribution shows the fused model relies almost entirely on **expression** (with
@@ -71,8 +69,6 @@ auxiliary-head C-index ≈ 0.59, above a shuffled-mutation control) yet contribu
 Changing the within-pathway aggregator, adding deep supervision with auxiliary Cox heads, swapping
 the fusion layer, and frozen-encoder "stitched" training all left this unchanged, which points to **signal sparsity in LIHC mutations rather than
 under-training or architecture bias**. See [`LIHC/results/SUMMARY.md`](LIHC/results/SUMMARY.md).
-
-![SHAP modality attribution](assets/shap_modality.png)
 
 ---
 
