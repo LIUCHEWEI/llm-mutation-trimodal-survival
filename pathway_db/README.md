@@ -1,25 +1,15 @@
 # pathway_db
 
-GMT gene-set files used as the biological prior (`--gmt`).
+Place gene-set (GMT) files here; they are passed to training via `--gmt` and define the
+gene → pathway masks that structure both pathway encoders.
 
-## Included (MSigDB, CC BY 4.0)
+Download from MSigDB (<https://www.gsea-msigdb.org/gsea/downloads.jsp>, free registration)
+into `pathway_db/msigdb/`:
 
 | File | Role |
 |---|---|
-| `msigdb/c5.all.v2026.1.Hs.symbols.gmt` | **Main model.** GO (BP/MF/CC) + HPO, 16,283 gene sets → 1,828 kept after the ≥15-gene filter |
-| `msigdb/c2.cp.reactome.v2026.1.Hs.symbols.gmt` | Pathway-database comparison arm (Reactome) |
-| `reference/hgnc_protein_coding_gene.txt` | HGNC protein-coding gene list (gene universe for coverage analyses) |
+| `c5.all.v2026.1.Hs.symbols.gmt` | **Default prior.** GO (BP/MF/CC) + HPO; 1,828 gene sets pass the ≥ 15-gene filter |
+| `c2.cp.reactome.v2026.1.Hs.symbols.gmt` | Alternative prior (Reactome) |
 
-MSigDB: Liberzon A. *et al.*, *Cell Systems* 2015; Subramanian A. *et al.*, *PNAS* 2005.
-
-## Not included — download yourself
-
-The other collections swept by the coverage-analysis scripts are omitted to keep the repo small.
-**KEGG-derived files are omitted because KEGG's licence does not permit redistribution.**
-
-Download from <https://www.gsea-msigdb.org/gsea/downloads.jsp> (free registration) and place them in
-`pathway_db/msigdb/`:
-
-- `h.all`, `c1.all`, `c2.cgp`, `c2.cp`, `c2.cp.wikipathways`, `c3.all`, `c4.all`, `c6.all`, `c7.all`, `c8.all` (symbols)
-- `c2.cp.kegg_legacy` / `c2.cp.kegg_medicus` — subject to KEGG terms of use
-  (note: `kegg_legacy` is distributed with **Entrez IDs**; convert to symbols before use)
+Any symbol-based GMT works. KEGG collections use Entrez IDs in some releases and are subject to
+KEGG's licence terms.

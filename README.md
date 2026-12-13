@@ -1,133 +1,141 @@
-# LLM-Embedded Mutations × Pathway Priors: Trimodal Survival Prediction
+# LLM-Embedded Mutations × Pathway Priors: Trimodal Survival Model
 
-**Master's thesis project (Biomedical Informatics).** A pathway-structured deep survival model that fuses
-**somatic mutations encoded by LLM text embeddings**, **RNA-seq expression** and **clinical covariates**
-to predict overall survival in TCGA cancer cohorts, with SHAP-based interpretability.
+Master's thesis project (Biomedical Informatics). A deep survival model that fuses **somatic mutations
+encoded by LLM text embeddings**, **RNA-seq expression** and **clinical covariates**, with both
+genomic branches structured by **biological pathway priors**. Developed on TCGA-LIHC and
+replicated on TCGA-LUAD.
 
-[繁體中文說明 → README.zh-TW.md](README.zh-TW.md)
+[繁體中文 → README.zh-TW.md](README.zh-TW.md)
 
-| | |
-|---|---|
-| **Task** | Overall-survival risk prediction (Cox proportional hazards) |
-| **Cohorts** | TCGA-LIHC (liver, 358 patients / 122 events) · TCGA-LUAD (lung adeno, 481 / 169) |
-| **Best result** | **C-index 0.734** (LIHC, 5-fold CV, cross-attention fusion) |
-| **Stack** | PyTorch · lifelines · scikit-learn · SHAP · OpenAI / Gemini embedding APIs |
+This repository focuses on the **architecture and pipeline design**. Data, embeddings, trained
+weights and result artefacts are not included.
 
 ---
 
-## Key ideas
-
-1. **Mutations as language.** Each (patient, gene) mutation state — persistence, clonality, multiplicity —
-   is rendered as a structured prompt and embedded with `text-embedding-3-large` (1024-d), giving a
-   `[patients × 1000 genes × 1024]` tensor instead of a sparse binary matrix.
-   ```
-   CANCER=LIHC | GENE=TP53 | PERSISTENCE=persistent | CLONALITY=clonal | MULT_PRESENT=yes | MULT_LOG1P_BIN=2
-   ```
-2. **Pathway-structured encoders.** Genes are pooled into MSigDB C5 (GO + HPO) gene sets through sparse
-   masks (1,828 pathways kept), then **multi-head self-attention across pathways** models crosstalk.
-   Six pluggable within-pathway aggregators (`weighted_mean`, `pma`, `gated`, `sa_gated`, …).
-3. **Multimodal fusion.** Symmetric Ilse gated attention, or asymmetric cross-attention with
-   expression as the query.
-4. **Persistent TMB (pTMB).** A from-scratch pipeline (MC3 MAF + ABSOLUTE copy number) that classifies
-   each mutation as persistent vs. loss-prone and derives patient-level pTMB as a clinical feature.
+## Design overview
 
 ```
- Mutation emb [B,1000,1024]   Expression [B,1000]    Clinical (5 cat + 5 num)
-          │                         │                        │
- MutationPathwayEncoder    ExpressionPathwayEncoder    ClinicalEncoder (MLP)
- (gene→pathway mask +      (gene→pathway mask +              │
-  pathway self-attention)   pathway self-attention)          │
-          └──────────── [B,128] ×3 ──────────────────────────┘
-                                 ▼
-              Gated-attention  /  cross-attention fusion
-                                 ▼
-                         Risk head → Cox PH loss
+              Raw TCGA data                               Gene-set prior (MSigDB GMT)
+                    │                                                 │
+     ┌──────────────┼───────────────────┐                             │
+     ▼              ▼                   ▼                             ▼
+ Mutations      Expression          Clinical                 build_pathway_masks()
+ (MC3+ABSOLUTE) (RNA-seq)           (+ pTMB)                 gene → pathway sparse masks
+     │              │                   │                             │
+ LLM prompt     top-1000 MAD genes      │                             │
+ → embedding        │                   │                             │
+ [B,1000,1024]  [B,1000]          5 cat + 5 num                       │
+     │              │                   │                             │
+ MutationPathway  ExpressionPathway  ClinicalEncoder  ◄──── masks ────┘
+ Encoder          Encoder            (MLP)
+     │              │                   │
+     └── [B,128] ───┴──── [B,128] ──────┘ [B,128]
+                    ▼
+     Fusion: gated attention  |  cross-attention (expression as query)
+                    ▼
+     Risk head → Cox partial-likelihood loss → C-index (stratified k-fold CV)
 ```
 
----
+### 1. Mutations as language
+Instead of a sparse 0/1 mutation matrix, each (patient, gene) mutation state is rendered as a
+structured prompt and embedded with an LLM text-embedding model (`text-embedding-3-large`, 1024-d):
 
-## Results (TCGA-LIHC, 5-fold stratified CV)
+```
+CANCER=LIHC | GENE=TP53 | PERSISTENCE=persistent | CLONALITY=clonal | MULT_PRESENT=yes | MULT_LOG1P_BIN=2
+```
 
-| Model | C-index |
-|---|---|
-| Cross-attention fusion (expression-as-query, 4 heads) | **0.7337** |
-| Gated-attention fusion (main model) | 0.7308 ± 0.030 |
-| — same, PERSISTENCE removed from prompts | 0.7299 ± 0.041 |
-| — same, Gemini `gemini-embedding-001` embeddings | 0.7111 |
-| — same, Reactome prior instead of GO/HPO | 0.6993 |
-| Expression only | 0.7139 ± 0.028 |
-| Clinical only | 0.6419 ± 0.024 |
-| Mutation only | 0.6264 ± 0.076 |
+Identical prompts are deduplicated by hash before calling the API, then expanded back to a
+`[patients × genes × 1024]` tensor stored as a patient-keyed NPZ.
 
-Cross-cancer (TCGA-LUAD, retrained from scratch, no weight transfer): gated 0.6897 · cross-attention 0.6888.
+### 2. Persistent-mutation features (pTMB)
+`ptmb_pipeline/` derives each mutation's multiplicity and clonality from MC3 calls and ABSOLUTE
+copy number / purity, classifies it as persistent (only-copy / multi-copy) or loss-prone, and sums
+to a patient-level **persistent TMB**. The per-mutation labels feed the prompt fields above; pTMB
+enters the clinical branch as a numerical covariate.
 
-### An honest negative finding
+### 3. Pathway-structured encoders (`common/`)
+- **`build_pathway_masks()`** parses a GMT file and keeps gene sets with ≥ `min_mut_genes` input
+  genes (15 in the thesis → 1,828 GO/HPO pathways), producing sparse gene→pathway masks.
+- **Within-pathway aggregation** (`gene_aggregators.py`) is pluggable: `weighted_mean`, `pma`
+  (pooling by multihead attention), `sab_mean`, `sab_pma`, `gated`, `sa_gated`, `sab_gated`.
+- **Across-pathway interaction**: `PathwaySelfAttentionPooling` applies multi-head self-attention
+  between pathways to model crosstalk, then pools to a 128-d modality vector.
+- The same masks drive both `MutationPathwayEncoder` (`[B,1000,1024] → [B,128]`) and
+  `ExpressionPathwayEncoder` (`[B,1000] → [B,128]`), so both genomic branches share one
+  biological structure.
 
-SHAP modality attribution shows the fused model relies almost entirely on **expression** (with
-clinical second). The mutation branch is predictive **on its own** (mutation-only C-index 0.63;
-auxiliary-head C-index ≈ 0.59, above a shuffled-mutation control) yet contributes ~0 % after fusion.
-Changing the within-pathway aggregator, adding deep supervision with auxiliary Cox heads, swapping
-the fusion layer, and frozen-encoder "stitched" training all left this unchanged, which points to **signal sparsity in LIHC mutations rather than
-under-training or architecture bias**. See [`LIHC/results/SUMMARY.md`](LIHC/results/SUMMARY.md).
+### 4. Multimodal fusion
+- **Gated attention** (`03_train_pathway_trimodal_selfattn.py`): symmetric Ilse-style attention
+  weights over the three modality vectors; the weights are logged for inspection.
+- **Cross-attention** (`03_train_cross_attn_fusion.py`): expression acts as the query and pulls
+  complementary information from mutation and clinical keys, with a residual connection
+  (`LayerNorm(z_expr + h)`) that keeps the fused representation grounded in expression.
+  `--fusion_mode symmetric` lets each modality take a turn as the query.
+
+### 5. Training & interpretation
+- Cox proportional-hazards partial-likelihood loss; stratified k-fold CV on the event indicator;
+  fold-wise standardisation using training-split statistics only; cosine LR schedule.
+- `shap_analysis.py` attributes predictions at three levels (modality, pathway, gene) per fold,
+  then aggregates across folds.
 
 ---
 
 ## Repository layout
 
 ```
-common/            Shared encoders: pathway_encoders.py, gene_aggregators.py
-pathway_db/        MSigDB GMT files (see pathway_db/README.md for omitted collections)
+common/
+  pathway_encoders.py        GMT → masks; mutation / expression pathway encoders; pathway self-attention
+  gene_aggregators.py        Pluggable within-pathway aggregators
 LIHC/
-  data/            Processed TCGA tables (mutation+clinical, expression, gene lists)
-  scripts/         00–04 pipeline, ablations, stitched training, SHAP, coverage analyses
-  results/         Per-experiment logs (JSON) + summary figures + aggregated SHAP
-LUAD/              Same structure, cross-cancer replication
-upstream_stages/   Earlier thesis stages: pTMB pipeline, XGBoost/DeepSurv baselines,
-                   PubMedBERT bimodal attempt, 352-gene KEGG proof of concept
-docs/              Full original thesis-package README (detailed per-file documentation)
+  scripts/                   Main pipeline (cancer-agnostic; LIHC is the default cohort)
+    01_expand_mutation_features.py         Select top-1000 genes by persistent-mutation coverage
+    02_generate_gene_embeddings.py         Structured prompts → embedding API → parquet
+    00_prepare_embeddings.py               parquet → patient-keyed NPZ
+    03_train_pathway_trimodal_selfattn.py  Trimodal model, gated-attention fusion
+    03_train_cross_attn_fusion.py          Trimodal model, cross-attention fusion
+    04_evaluate_results.py                 CV summary, curves, gate statistics, bootstrap CI
+    shap_analysis.py                       Modality / pathway / gene SHAP
+  data/top1000_mutation_genes.txt
+LUAD/
+  scripts/build_luad_*.py    Cohort-specific table builders (mutation+clinical, expression)
+  data/top1000_mutation_genes_luad.txt
+ptmb_pipeline/
+  compute_pTMB.py            Persistent TMB computation
+  METHOD.md                  Method notes and data sources
+pathway_db/README.md         Which GMT files to download
 ```
 
-## Reproducing
+## Usage
 
 ```bash
 pip install -r requirements.txt
-```
+export OPENAI_API_KEY=...
 
-**1. Generate mutation embeddings** (not shipped: ~4.9 GB; requires an API key and incurs cost)
-
-```bash
-export OPENAI_API_KEY=...            # or GOOGLE_API_KEY for the Gemini comparison
+# 1. Mutation embeddings
 cd LIHC/scripts
-python 02_generate_gene_embeddings.py                # → ../data/*_raw.parquet
-python 00_prepare_embeddings.py \
-    --parquet ../data/gene_embeddings_1000genes_raw.parquet \
-    --output  ../data/gene_embeddings_1000genes.npz --verify
+python 02_generate_gene_embeddings.py
+python 00_prepare_embeddings.py --parquet ../data/gene_embeddings_1000genes_raw.parquet \
+                                --output  ../data/gene_embeddings_1000genes.npz --verify
+
+# 2. Train from the repository root (see --help for all hyperparameters)
+cd ../..
+python LIHC/scripts/03_train_pathway_trimodal_selfattn.py \
+    --data       LIHC/data/LIHC_mutation_clinical_1000genes.csv \
+    --expression LIHC/data/TCGA-LIHC_filtered_1000genes_intersection.csv \
+    --npz        LIHC/data/gene_embeddings_1000genes.npz \
+    --gmt        pathway_db/msigdb/c5.all.v2026.1.Hs.symbols.gmt \
+    --min_mut_genes 15
 ```
 
-**2. Train & evaluate**
+To run another cohort, build its tables with that cohort's builder scripts and pass
+`--gene_list LUAD/data/top1000_mutation_genes_luad.txt`. Scripts that read raw TCGA files look under
+`$DATA_ROOT` (default `./external_data`).
 
-```bash
-python 03_train_pathway_trimodal_selfattn.py --help   # all hyperparameters via argparse
-python 04_evaluate_results.py --help
-```
+## Data sources
 
-Scripts that rebuild the processed tables from raw TCGA files (MC3 MAF, ABSOLUTE, STAR FPKM) read them
-from `$DATA_ROOT` (default `./external_data`). These raw files are public but large and not included.
-
-Embedding APIs are versioned by their vendors, so regenerated vectors may differ slightly from those
-used in the thesis. Detailed per-script documentation: [`docs/thesis_package_README.md`](docs/thesis_package_README.md).
-
----
-
-## Data & acknowledgements
-
-- Genomic and clinical data: **The Cancer Genome Atlas (TCGA)** open-access tier, via the MC3 public
-  MAF, ABSOLUTE purity/ploidy calls, GDC and cBioPortal. The results shown here are in whole or part
-  based upon data generated by the TCGA Research Network: <https://www.cancer.gov/tcga>.
-- Gene sets: **MSigDB** (CC BY 4.0). KEGG files are not redistributed.
-- pTMB methodology follows Niknafs *et al.*, *Nature Medicine* 2023.
+TCGA open-access data (MC3 public MAF, ABSOLUTE purity/ploidy, GDC, cBioPortal); MSigDB gene sets.
+pTMB methodology follows Niknafs *et al.*, *Nature Medicine* 2023.
 
 ## License
 
 © 2026. All rights reserved. Code is shared for viewing as a portfolio; please contact the author before reuse.
-Data files remain under their original sources' terms.

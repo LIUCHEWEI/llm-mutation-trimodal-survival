@@ -1,9 +1,0 @@
-Database,Total_PW,MaxCov_of_nonsyn,PW_25%,PW_50%,PW_80%
-Hallmark (h.all) v2024,50,22.9,,,
-KEGG Medicus 2026 conv,658,14.5,,,
-Reactome v2026,1839,59.6,6.0,23.0,
-CP All v2026 (c2.cp),4115,69.8,6.0,23.0,
-WikiPathways v2024,830,44.1,31.0,,
-Oncogenic (c6) v2026,189,54.5,28.0,112.0,
-GO (c5.all) v2026,16283,89.5,3.0,7.0,21.0
-CGP (c2.cgp) v2026,3555,90.9,4.0,10.0,40.0

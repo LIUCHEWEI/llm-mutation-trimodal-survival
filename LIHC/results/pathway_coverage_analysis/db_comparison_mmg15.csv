@@ -1,9 +1,0 @@
-Database,Total_PW,Valid_PW_ge15,PW_valid_rate,Mut_in_DB,Gene_coverage,Uncovered
-Hallmark (h.all) v2024,50,6,12.0%,106,10.6%,894
-KEGG Legacy (2023),297,34,11.4%,267,26.7%,733
-KEGG Medicus 2026 converted,658,0,0.0%,0,0.0%,1000
-Reactome v2026,1839,70,3.8%,594,59.4%,406
-CP All v2026 (c2.cp),4115,122,3.0%,652,65.2%,348
-Oncogenic (c6) v2026,189,25,13.2%,298,29.8%,702
-GO (c5.all) v2026,16283,1828,11.2%,915,91.5%,85
-CGP (c2.cgp) v2026,3555,411,11.6%,924,92.4%,76

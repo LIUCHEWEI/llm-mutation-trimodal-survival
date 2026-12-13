@@ -1,9 +1,0 @@
-Database,Total_PW,Max_coverable_of_5850,PW_for_25pct,PW_for_50pct,PW_for_80pct
-Hallmark (h.all) v2024,50,22.9%,—,—,—
-KEGG Legacy (2023),297,42.1%,14,—,—
-KEGG Medicus 2026 converted,658,14.6%,—,—,—
-Reactome v2026,1839,60.2%,5,21,—
-CP All v2026 (c2.cp),4115,70.9%,5,21,—
-Oncogenic (c6) v2026,189,56.2%,24,98,—
-GO (c5.all) v2026,16283,90.4%,3,6,18
-CGP (c2.cgp) v2026,3555,91.7%,3,9,38

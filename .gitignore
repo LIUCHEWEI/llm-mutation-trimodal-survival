@@ -20,3 +20,10 @@ __pycache__/
 *.pkl
 external_data/
 **/models/
+
+# Input data (download / generate locally; see README)
+*.csv
+*.gmt
+results/
+LIHC/results/
+LUAD/results/
