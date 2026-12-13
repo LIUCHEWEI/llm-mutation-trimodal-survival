@@ -1,0 +1,22 @@
+# OS / editor
+.DS_Store
+.Rhistory
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Secrets
+.env
+*.key
+
+# Large artefacts (not tracked; see README)
+*.npz
+*.parquet
+*.pt
+*.pkl
+external_data/
+**/models/

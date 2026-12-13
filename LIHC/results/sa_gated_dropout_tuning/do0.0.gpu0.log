@@ -1,0 +1,101 @@
+======================================================================
+  Unimodal Ablation  |  modality=mut
+  Experiment: sa_gated_do0.0_unimodal_mut
+  Device    : cuda:0
+  Epochs    : 450  (patience=90)
+  LR / WD   : 0.0003 / 0.1
+  Dropout   : 0.0  batch_size=4
+  Mut aggregation: sa_gated (1024→64, heads=4)
+======================================================================
+  Mutation samples : 358
+  Expression samples: 356
+  Intersection      : 358
+  Loading NPZ: LIHC/scripts/../../LIHC/data/gene_embeddings_1000genes.npz
+  NPZ patients: 356, shape per patient: [1000, 1024]
+  Loading expression: LIHC/scripts/../../LIHC/data/TCGA-LIHC_filtered_1000genes_intersection.csv
+  Expression matrix: 356 patients x 1000 genes
+
+Building pathway masks...
+  Pathway Mask 建立完成:
+    有效 pathway 數         : 1828
+    突變基因覆蓋            : 915/1000  (未覆蓋: 85)
+    表現量基因覆蓋          : 994/1000  (未覆蓋: 6)
+    突變  mask 非零 entries : 73368
+    表現量 mask 非零 entries: 71371
+  Valid pathways: 1828
+
+======================================================================
+Fold 1/5  |  modality=mut  |  train=286  val=72
+======================================================================
+
+  Model parameters: 155,105
+  Samples/params  : 0.00184
+  Ep    1 | loss=4.8950  tr_ci=0.4563  val_ci=0.5079  lr=4.35e-04
+  Ep   10 | loss=4.8904  tr_ci=0.5815  val_ci=0.6168  lr=1.65e-03
+  Ep   20 | loss=4.8606  tr_ci=0.6011  val_ci=0.6109  lr=3.00e-03
+  Ep   30 | loss=4.8173  tr_ci=0.6201  val_ci=0.5970  lr=2.71e-04
+  Ep   40 | loss=4.7599  tr_ci=0.6457  val_ci=0.5762  lr=1.97e-04
+  Ep   50 | loss=4.7059  tr_ci=0.6707  val_ci=0.5703  lr=1.04e-04
+  Ep   60 | loss=4.6575  tr_ci=0.6931  val_ci=0.5743  lr=2.96e-05
+  Ep   70 | loss=4.6813  tr_ci=0.6752  val_ci=0.5772  lr=3.00e-04
+  Ep   80 | loss=4.5949  tr_ci=0.7109  val_ci=0.5594  lr=2.71e-04
+  Ep   90 | loss=4.5214  tr_ci=0.7419  val_ci=0.5653  lr=1.97e-04
+  Early stopping at epoch 96
+
+  Fold 1 Best Val C-index: 0.6228  (epoch 6)
+
+======================================================================
+Fold 2/5  |  modality=mut  |  train=286  val=72
+======================================================================
+  Ep    1 | loss=4.8943  tr_ci=0.5154  val_ci=0.5932  lr=4.35e-04
+  Ep   10 | loss=4.8886  tr_ci=0.5746  val_ci=0.6002  lr=1.65e-03
+  Ep   20 | loss=4.8853  tr_ci=0.6122  val_ci=0.5972  lr=3.00e-03
+  Ep   30 | loss=4.8529  tr_ci=0.6037  val_ci=0.5902  lr=2.71e-04
+  Ep   40 | loss=4.8281  tr_ci=0.6274  val_ci=0.5882  lr=1.97e-04
+  Ep   50 | loss=4.7992  tr_ci=0.6421  val_ci=0.5972  lr=1.04e-04
+  Ep   60 | loss=4.7826  tr_ci=0.6481  val_ci=0.5962  lr=2.96e-05
+  Ep   70 | loss=4.7780  tr_ci=0.6495  val_ci=0.5982  lr=3.00e-04
+  Ep   80 | loss=4.7472  tr_ci=0.6756  val_ci=0.6022  lr=2.71e-04
+  Ep   90 | loss=4.7056  tr_ci=0.6867  val_ci=0.6293  lr=1.97e-04
+  Ep  100 | loss=4.6557  tr_ci=0.7078  val_ci=0.6253  lr=1.04e-04
+  Ep  110 | loss=4.6426  tr_ci=0.7098  val_ci=0.6222  lr=2.96e-05
+  Ep  120 | loss=4.6376  tr_ci=0.7148  val_ci=0.6222  lr=3.00e-04
+  Ep  130 | loss=4.5923  tr_ci=0.7261  val_ci=0.6142  lr=2.71e-04
+  Ep  140 | loss=4.5954  tr_ci=0.7188  val_ci=0.6192  lr=1.97e-04
+  Ep  150 | loss=4.5694  tr_ci=0.7259  val_ci=0.6122  lr=1.04e-04
+  Ep  160 | loss=4.5712  tr_ci=0.7187  val_ci=0.5952  lr=2.96e-05
+  Ep  170 | loss=4.5294  tr_ci=0.7451  val_ci=0.6062  lr=3.00e-04
+  Ep  180 | loss=4.5830  tr_ci=0.7306  val_ci=0.6192  lr=2.71e-04
+  Early stopping at epoch 180
+
+  Fold 2 Best Val C-index: 0.6293  (epoch 90)
+
+======================================================================
+Fold 3/5  |  modality=mut  |  train=286  val=72
+======================================================================
+  Ep    1 | loss=4.8902  tr_ci=0.4766  val_ci=0.3708  lr=4.35e-04
+  Ep   10 | loss=4.8877  tr_ci=0.5509  val_ci=0.6282  lr=1.65e-03
+  Ep   20 | loss=4.8806  tr_ci=0.5895  val_ci=0.6371  lr=3.00e-03
+  Ep   30 | loss=4.8488  tr_ci=0.5899  val_ci=0.6391  lr=2.71e-04
+  Ep   40 | loss=4.8342  tr_ci=0.5989  val_ci=0.6430  lr=1.97e-04
+  Ep   50 | loss=4.8304  tr_ci=0.5995  val_ci=0.6489  lr=1.04e-04
+  Ep   60 | loss=4.8277  tr_ci=0.6026  val_ci=0.6509  lr=2.96e-05
+  Ep   70 | loss=4.8305  tr_ci=0.5986  val_ci=0.6519  lr=3.00e-04
+  Ep   80 | loss=4.8027  tr_ci=0.6190  val_ci=0.6607  lr=2.71e-04
+  Ep   90 | loss=4.7243  tr_ci=0.6500  val_ci=0.6548  lr=1.97e-04
+  Ep  100 | loss=4.6798  tr_ci=0.6802  val_ci=0.6410  lr=1.04e-04
+  Ep  110 | loss=4.6678  tr_ci=0.6820  val_ci=0.6302  lr=2.96e-05
+  Ep  120 | loss=4.6610  tr_ci=0.6838  val_ci=0.6292  lr=3.00e-04
+  Ep  130 | loss=4.6184  tr_ci=0.7107  val_ci=0.5897  lr=2.71e-04
+  Ep  140 | loss=4.5474  tr_ci=0.7306  val_ci=0.5789  lr=1.97e-04
+  Ep  150 | loss=4.5340  tr_ci=0.7357  val_ci=0.5838  lr=1.04e-04
+  Ep  160 | loss=4.4706  tr_ci=0.7549  val_ci=0.5828  lr=2.96e-05
+  Ep  170 | loss=4.5108  tr_ci=0.7460  val_ci=0.5819  lr=3.00e-04
+  Early stopping at epoch 172
+
+  Fold 3 Best Val C-index: 0.6617  (epoch 82)
+
+  [fold_subset=1-2-3] partial results saved: LIHC/scripts/../../LIHC/results/sa_gated_dropout_tuning/do0.0/logs/sa_gated_do0.0_unimodal_mut_part_1-2-3.json
+    Fold 1: 0.6228  (epoch 6)
+    Fold 2: 0.6293  (epoch 90)
+    Fold 3: 0.6617  (epoch 82)

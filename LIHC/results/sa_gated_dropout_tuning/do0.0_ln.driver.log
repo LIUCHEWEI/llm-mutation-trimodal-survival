@@ -1,0 +1,5 @@
+[2026-06-13 15:54:54] START sa_gated dropout=0.0 exp=sa_gated_do0.0_ln epochs=450
+[2026-06-13 15:54:54] launched gpu0(pid=1976139, folds 1-3) gpu1(pid=1976140, folds 4-5)
+[2026-06-13 20:54:35] train done rc0=0 rc1=0
+[2026-06-13 20:54:39] merge rc=0
+[2026-06-13 20:54:39] ALL DONE sa_gated_do0.0_ln
