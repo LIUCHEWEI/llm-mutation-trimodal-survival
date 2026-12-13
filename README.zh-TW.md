@@ -1,6 +1,6 @@
 # LLM 突變嵌入 × Pathway 先驗：三模態存活模型
 
-碩士學位論文專案（生物醫學資訊）。深度存活模型，融合**以 LLM 文字嵌入表示的體細胞突變**、**RNA-seq 基因表現量**與**臨床變項**，兩個基因體分支都以**生物 pathway 先驗**建構。於 TCGA-LIHC 開發，並在 TCGA-LUAD 上重複驗證。
+生物醫學資訊研究。深度存活模型，融合**以 LLM 文字嵌入表示的體細胞突變**、**RNA-seq 基因表現量**與**臨床變項**，兩個基因體分支都以**生物 pathway 先驗**建構。於 TCGA-LIHC 開發，並在 TCGA-LUAD 上重複驗證。
 
 [English → README.md](README.md)
 
