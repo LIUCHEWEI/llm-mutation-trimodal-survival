@@ -1,6 +1,6 @@
 # LLM-Embedded Mutations × Pathway Priors: Trimodal Survival Model
 
-Master's thesis project (Biomedical Informatics). A deep survival model that fuses **somatic mutations
+Biomedical Informatics project. A deep survival model that fuses **somatic mutations
 encoded by LLM text embeddings**, **RNA-seq expression** and **clinical covariates**, with both
 genomic branches structured by **biological pathway priors**. Developed on TCGA-LIHC and
 replicated on TCGA-LUAD.
